@@ -1,4 +1,4 @@
-from typing import Protocol, TypedDict
+from typing import Literal, Protocol, TypedDict
 
 
 class SkuRecord(TypedDict):
@@ -50,3 +50,11 @@ class WebhookPayload(TypedDict):
     id: str
     type: str
     data: WebhookDataPayload
+
+TenantRole = Literal["ORG_ADMIN", "BUYER", "VIEWER"]
+
+class TenantActor(TypedDict):
+    tenant_id: str
+    user_id: str
+    role: TenantRole
+    bearer_token: str
