@@ -1,7 +1,8 @@
-from pydantic import BaseModel
+from dataclasses import dataclass
 
 
-class FrameworkConfig(BaseModel):
+@dataclass(frozen=True, slots=True)
+class FrameworkConfig:
     suite: str
     strict_async: bool = True
 

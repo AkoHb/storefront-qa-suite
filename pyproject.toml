@@ -36,6 +36,7 @@ addopts = "-ra -q --strict-markers"
 python_version = "3.11"
 mypy_path = "."
 explicit_package_bases = true
+plugins = ["pydantic.mypy"]
 strict = true
 warn_return_any = true
 warn_unused_configs = true
