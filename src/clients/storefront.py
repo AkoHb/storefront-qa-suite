@@ -20,16 +20,16 @@ class StorefrontClient:
 
     def get_checkout_url(self) -> str:
         return f"{self.api_prefix}/checkout/sessions"
-    
+
     def get_payments_url(self) -> str:
         return f"{self.api_prefix}/webhooks/payments"
-    
+
     def get_order_url(self, order_id: str) -> str:
         return f"{self.api_prefix}/orders/{order_id}"
-    
+
     def get_inventory_url(self, sku_id: str) -> str:
         return f"{self.api_prefix}/inventory/{sku_id}"
-    
+
     async def create_checkout_order(
         self,
         sku_id: str,
