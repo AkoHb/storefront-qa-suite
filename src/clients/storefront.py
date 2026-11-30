@@ -17,19 +17,33 @@ class StorefrontClient:
     def __init__(self, http_client: httpx.AsyncClient) -> None:
         self._http = http_client
 
-    async def create_checkout_order(self, sku_id: str, quantity: int) -> str:
+    async def create_checkout_order(
+        self,
+        sku_id: str,
+        quantity: int,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> str:
         resp = await self._http.post(
             "/api/v1/checkout/sessions",
             json={"items": [{"sku_id": sku_id, "quantity": quantity}]},
+            headers=headers,
         )
         assert resp.status_code == 201, f"Checkout creation failed: {resp.text}"
         session: CheckoutSessionResponse = resp.json()
         return session["order_id"]
 
-    async def post_raw_checkout(self, sku_id: str, quantity: int) -> httpx.Response:
+    async def post_raw_checkout(
+        self,
+        sku_id: str,
+        quantity: int,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
         return await self._http.post(
             "/api/v1/checkout/sessions",
             json={"items": [{"sku_id": sku_id, "quantity": quantity}]},
+            headers=headers,
         )
 
     async def send_signed_webhook(
@@ -50,14 +64,47 @@ class StorefrontClient:
             headers=headers,
         )
 
-    async def get_order(self, order_id: str) -> OrderResponse:
-        resp = await self._http.get(f"/api/v1/orders/{order_id}")
+    async def get_order(
+        self,
+        order_id: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> OrderResponse:
+        resp = await self._http.get(f"/api/v1/orders/{order_id}", headers=headers)
         assert resp.status_code == 200, f"Order fetch failed: {resp.text}"
         order: OrderResponse = resp.json()
         return order
 
-    async def get_inventory(self, sku_id: str) -> InventoryResponse:
-        resp = await self._http.get(f"/api/v1/inventory/{sku_id}")
+    async def get_order_raw(
+        self,
+        order_id: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
+        return await self._http.get(f"/api/v1/orders/{order_id}", headers=headers)
+
+    async def get_inventory(
+        self,
+        sku_id: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> InventoryResponse:
+        resp = await self._http.get(f"/api/v1/inventory/{sku_id}", headers=headers)
         assert resp.status_code == 200, f"Inventory fetch failed: {resp.text}"
         inventory: InventoryResponse = resp.json()
         return inventory
+
+    async def request_raw(
+        self,
+        method: str,
+        endpoint: str,
+        *,
+        json_body: dict[str, object] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
+        return await self._http.request(
+            method,
+            endpoint,
+            json=json_body,
+            headers=headers,
+        )

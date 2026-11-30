@@ -10,7 +10,7 @@ Contract-driven asynchronous integration and E2E test automation framework for m
 ├── src/
 │   ├── clients/
 │   │   ├── crypto.py          # Canonical JSON serialization & HMAC-SHA256 signing
-│   │   └── storefront.py      # Typed async API client (checkout, orders, inventory, webhooks)
+│   │   └── storefront.py      # Typed async API client (checkout, orders, inventory, webhooks, RBAC)
 │   ├── models/
 │   │   └── storefront.py      # Strict TypedDict & Protocol API contracts (zero Any)
 │   └── pages/                 # Page Object abstractions for E2E storefront flows
@@ -21,10 +21,11 @@ Contract-driven asynchronous integration and E2E test automation framework for m
 │   ├── helpers/
 │   │   └── assertions.py      # Overloaded response & invariant assertion helpers
 │   ├── integration/
+│   │   ├── test_tenant_isolation_and_rbac.py
 │   │   └── test_webhook_idempotency_and_inventory_sync.py
 │   ├── unit/
 │   │   └── test_webhook_crypto.py
-│   └── conftest.py            # Async fixtures & automatic SKU teardown
+│   └── conftest.py            # Async fixtures, tenant actors & automatic SKU teardown
 └── pyproject.toml
 ```
 
@@ -35,6 +36,7 @@ Contract-driven asynchronous integration and E2E test automation framework for m
 | **Unit** | `tests/unit/test_webhook_crypto.py` | Deterministic `HMAC-SHA256` signatures, tamper sensitivity, canonical JSON serialization |
 | **Smoke** | `tests/api/test_health_smoke.py` | Immutable suite configuration & environment bootstrap |
 | **Integration** | `tests/integration/test_webhook_idempotency_and_inventory_sync.py` | Payment webhook idempotency (`Idempotency-Key`), signature tampering rejection (`401/403`), concurrent last-item anti-oversell (`201` vs `409`) |
+| **Security** | `tests/integration/test_tenant_isolation_and_rbac.py` | Cross-tenant IDOR isolation (`403/404` on foreign tenant orders) & RBAC catalog mutation enforcement (`VIEWER` -> `403`) |
 
 ## Local Setup & Quality Gate
 
