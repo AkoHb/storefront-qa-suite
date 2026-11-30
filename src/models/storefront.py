@@ -58,3 +58,4 @@ class TenantActor(TypedDict):
     user_id: str
     role: TenantRole
     bearer_token: str
+
