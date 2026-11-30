@@ -14,8 +14,21 @@ from src.models.storefront import (
 
 
 class StorefrontClient:
-    def __init__(self, http_client: httpx.AsyncClient) -> None:
+    def __init__(self, http_client: httpx.AsyncClient, api_prefix: str = "/api/v1") -> None:
         self._http = http_client
+        self.api_v = api_prefix.rstrip("/")
+
+    def get_checkout_url(self) -> str:
+        return f"{self.api_v}/checkout/sessions" 
+
+    def get_payments_url(self) -> str:
+        return f"{self.api_v}/webhooks/payments" 
+
+    def get_order_url(self, order_id: str) -> str:
+        return f"{self.api_v}/orders/{order_id}" 
+
+    def get_inventory_url(self, sku_id: str) -> str:
+        return f"{self.api_v}/inventory/{sku_id}" 
 
     async def create_checkout_order(
         self,
@@ -25,7 +38,7 @@ class StorefrontClient:
         headers: dict[str, str] | None = None,
     ) -> str:
         resp = await self._http.post(
-            "/api/v1/checkout/sessions",
+            self.get_checkout_url(),
             json={"items": [{"sku_id": sku_id, "quantity": quantity}]},
             headers=headers,
         )
@@ -41,7 +54,7 @@ class StorefrontClient:
         headers: dict[str, str] | None = None,
     ) -> httpx.Response:
         return await self._http.post(
-            "/api/v1/checkout/sessions",
+            self.get_checkout_url(),
             json={"items": [{"sku_id": sku_id, "quantity": quantity}]},
             headers=headers,
         )
@@ -59,7 +72,7 @@ class StorefrontClient:
         signature = sign_webhook_payload(raw_to_sign, secret)
         headers = build_webhook_headers(signature, extra_headers)
         return await self._http.post(
-            "/api/v1/webhooks/payments",
+            self.get_payments_url(),
             content=raw_body,
             headers=headers,
         )
@@ -70,7 +83,7 @@ class StorefrontClient:
         *,
         headers: dict[str, str] | None = None,
     ) -> OrderResponse:
-        resp = await self._http.get(f"/api/v1/orders/{order_id}", headers=headers)
+        resp = await self._http.get(self.get_order_url(order_id), headers=headers)
         assert resp.status_code == 200, f"Order fetch failed: {resp.text}"
         order: OrderResponse = resp.json()
         return order
@@ -81,7 +94,7 @@ class StorefrontClient:
         *,
         headers: dict[str, str] | None = None,
     ) -> httpx.Response:
-        return await self._http.get(f"/api/v1/orders/{order_id}", headers=headers)
+        return await self._http.get(self.get_order_url(order_id), headers=headers)
 
     async def get_inventory(
         self,
@@ -89,7 +102,7 @@ class StorefrontClient:
         *,
         headers: dict[str, str] | None = None,
     ) -> InventoryResponse:
-        resp = await self._http.get(f"/api/v1/inventory/{sku_id}", headers=headers)
+        resp = await self._http.get(self.get_order_url(sku_id), headers=headers)
         assert resp.status_code == 200, f"Inventory fetch failed: {resp.text}"
         inventory: InventoryResponse = resp.json()
         return inventory
