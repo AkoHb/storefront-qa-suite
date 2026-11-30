@@ -1,38 +1,57 @@
-# Storefront QA Suite
+# storefront-qa-suite
 
-[![QA Pipeline](https://github.com<YOUR_GITHUB_USERNAME>/storefront-qa-suite/actions/workflows/qa-pipeline.yml/badge.svg)](https://github.com<YOUR_GITHUB_USERNAME>/storefront-qa-suite/actions/workflows/qa-pipeline.yml)
-![Python](https://shields.io)
-![Pytest](https://shields.io)
-![Playwright](https://shields.io)
+Contract-driven asynchronous integration and E2E test automation framework for modern e-commerce storefronts. Built with strict static typing (`mypy --strict`, zero `Any`), `pytest-asyncio`, `httpx`, and automated CI quality gates.
 
-End-to-end and API test automation framework focused on storefront reliability, cart concurrency, and checkout critical paths.
+## Architecture & Project Layout
 
-## Architecture & Tech Stack
+```text
+├── .github/workflows/
+│   └── qa-pipeline.yml        # Ruff lint + Mypy strict typecheck + Pytest suite
+├── src/
+│   ├── clients/
+│   │   ├── crypto.py          # Canonical JSON serialization & HMAC-SHA256 signing
+│   │   └── storefront.py      # Typed async API client (checkout, orders, inventory, webhooks)
+│   ├── models/
+│   │   └── storefront.py      # Strict TypedDict & Protocol API contracts (zero Any)
+│   └── pages/                 # Page Object abstractions for E2E storefront flows
+├── tests/
+│   ├── api/
+│   │   └── test_health_smoke.py
+│   ├── e2e/
+│   ├── helpers/
+│   │   └── assertions.py      # Overloaded response & invariant assertion helpers
+│   ├── integration/
+│   │   └── test_webhook_idempotency_and_inventory_sync.py
+│   ├── unit/
+│   │   └── test_webhook_crypto.py
+│   └── conftest.py            # Async fixtures & automatic SKU teardown
+└── pyproject.toml
+```
 
-- **Test Runner:** `Pytest` + `pytest-asyncio` (strict mode) + `pytest-xdist` for parallel execution
-- **API & Contract Layer:** `HTTPX` (`AsyncClient`) + `Pydantic v2` for strict response schema validation
-- **UI / E2E Layer:** `Playwright` (Python) with Page Object Model (`POM`) and reusable `storage_state` authentication
-- **Data Integrity:** `SQLAlchemy` / `psycopg` fixtures for state verification and test data isolation
-- **Code Quality & CI:** `Ruff` linter/formatter + automated execution on every push via `GitHub Actions`
+## Test Coverage Matrix
 
-## Key Test Coverage
+| Layer | Module | Verified Invariants |
+| :--- | :--- | :--- |
+| **Unit** | `tests/unit/test_webhook_crypto.py` | Deterministic `HMAC-SHA256` signatures, tamper sensitivity, canonical JSON serialization |
+| **Smoke** | `tests/api/test_health_smoke.py` | Immutable suite configuration & environment bootstrap |
+| **Integration** | `tests/integration/test_webhook_idempotency_and_inventory_sync.py` | Payment webhook idempotency (`Idempotency-Key`), signature tampering rejection (`401/403`), concurrent last-item anti-oversell (`201` vs `409`) |
 
-- **Critical Checkout Path (E2E):** Product search, cart state persistence, discount application, and order confirmation flow.
-- **Cart Idempotency & Race Conditions (API):** Concurrent `DELETE` and quantity update requests (`asyncio.gather`) to ensure duplicate clicks and network retries never corrupt cart state or trigger `5xx` errors.
-- **Session & Auth Resilience (API):** Multiple login attempts handling, expired token rejection, and strict payload validation.
-
-## Quick Start
+## Local Setup & Quality Gate
 
 ```bash
-# 1. Create virtual environment and install dependencies
-python -m venv .venv
-source .venv/bin/activate
+# Install dependencies and dev linters
+python -m pip install --upgrade pip
 pip install -e ".[dev]"
 
-# 2. Install Playwright Chromium browser
-playwright install chromium
-
-# 3. Run linter and full test suite
+# 1. Lint & style checks
 ruff check .
-pytest -v
+
+# 2. Strict static typecheck (zero Any)
+mypy src tests
+
+# 3. Run unit & contract tests
+pytest -m "not integration and not e2e"
+
+# 4. Run full integration suite against a live storefront environment
+STOREFRONT_BASE_URL=http://127.0.0.1:8000 pytest -m integration
 ```
