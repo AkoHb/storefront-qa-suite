@@ -5,7 +5,8 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 
-from tests.contracts.storefront import SkuFactory, SkuRecord
+from src.clients.storefront import StorefrontClient
+from src.models.storefront import SkuFactory, SkuRecord
 
 
 @pytest.fixture(scope="session")
@@ -28,10 +29,14 @@ async def api_client(base_url: str) -> AsyncIterator[httpx.AsyncClient]:
 
 
 @pytest.fixture
+def storefront(api_client: httpx.AsyncClient) -> StorefrontClient:
+    return StorefrontClient(api_client)
+
+
+@pytest.fixture
 async def seeded_sku_factory(
     api_client: httpx.AsyncClient,
 ) -> AsyncIterator[SkuFactory]:
-
     created_sku_ids: list[str] = []
 
     async def _create_sku(
