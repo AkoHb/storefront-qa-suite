@@ -16,20 +16,20 @@ from src.models.storefront import (
 class StorefrontClient:
     def __init__(self, http_client: httpx.AsyncClient, api_prefix: str = "/api/v1") -> None:
         self._http = http_client
-        self.api_v = api_prefix.rstrip("/")
+        self.api_prefix = api_prefix.rstrip("/")
 
     def get_checkout_url(self) -> str:
-        return f"{self.api_v}/checkout/sessions" 
-
+        return f"{self.api_prefix}/checkout/sessions"
+    
     def get_payments_url(self) -> str:
-        return f"{self.api_v}/webhooks/payments" 
-
+        return f"{self.api_prefix}/webhooks/payments"
+    
     def get_order_url(self, order_id: str) -> str:
-        return f"{self.api_v}/orders/{order_id}" 
-
+        return f"{self.api_prefix}/orders/{order_id}"
+    
     def get_inventory_url(self, sku_id: str) -> str:
-        return f"{self.api_v}/inventory/{sku_id}" 
-
+        return f"{self.api_prefix}/inventory/{sku_id}"
+    
     async def create_checkout_order(
         self,
         sku_id: str,
