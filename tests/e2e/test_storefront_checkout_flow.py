@@ -14,10 +14,13 @@ async def test_storefront_add_to_cart_updates_counter(page: Page) -> None:
       <head><title>Storefront Demo</title></head>
       <body>
         <h1 data-testid="storefront-title">Enterprise Storefront</h1>
-        <button data-testid="add-to-cart" onclick="document.getElementById('cart-count').textContent='1'">
-          Add SKU
-        </button>
+        <button data-testid="add-to-cart" id="add-btn">Add SKU</button>
         <span data-testid="cart-count" id="cart-count">0</span>
+        <script>
+          document.getElementById("add-btn").addEventListener("click", () => {
+            document.getElementById("cart-count").textContent = "1";
+          });
+        </script>
       </body>
     </html>
     """
