@@ -34,6 +34,8 @@ addopts = "-ra -q --strict-markers"
 
 [tool.mypy]
 python_version = "3.11"
+mypy_path = "."
+explicit_package_bases = true
 strict = true
 warn_return_any = true
 warn_unused_configs = true
